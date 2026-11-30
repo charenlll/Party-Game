@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>八向校准 · 像素派对</title>
+<link rel="stylesheet" href="party.css">
+<link rel="stylesheet" href="party-theme.css">
+<link rel="stylesheet" href="character-workflow.css">
+<body data-page="workflow">
+<header class="party-nav"><a class="button primary" href="/" aria-current="page">角色工坊</a><a class="button" href="games.html">游戏工坊</a></header>
+<main>
+  <nav id="workshop-home" class="workshop-home" aria-label="角色工坊入口" hidden>
+    <a class="button workshop-entry workshop-entry-create" href="/?create">制作角色</a>
+    <a class="button workshop-entry workshop-entry-library" href="/?library">角色库</a>
+  </nav>
+  <section class="hero"><span class="kicker">CHARACTER PIPELINE</span><h1>角色方向校准</h1><p>从定妆立绘制作八张独立方向稿，不用镜像补方向。</p></section>
+  <ol class="workflow-steps" hidden><li id="views-step">01 八向校准</li><li id="walk-step">02 模型转像素</li></ol>
+  <nav id="stage-nav" class="actions stage-nav" aria-label="制作阶段"><button type="button" data-stage="direction-stage">方向校准</button><button type="button" data-stage="walk-panel">模型转像素</button><button type="button" data-stage="states-panel">状态精灵图</button><button type="button" data-stage="final-demo">综合演示</button><button type="button" data-stage="character-save">保存角色</button></nav>
+  <div id="direction-stage" class="workflow-layout">
+    <section class="card">
+      <h2>00 · 像素角色定妆</h2>
+      <div class="workflow-image reference-stage"><img id="source-preview" src="通用纸娃娃-Q版男性底模参考.png" alt="当前角色参考"></div>
+      <div id="portrait-original" class="actions" hidden></div>
+      <p>先生成朝屏幕右侧斜转的像素立绘，确认造型后再制作标准三视图。</p>
+      <div class="workflow-controls">
+        <div class="workflow-upload"><label class="button file-button">更换参考图<input id="source-file" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="source-file-name"></label><span id="source-file-name">使用默认参考图</span></div>
+        <button id="standardize" type="button">创建定妆任务</button>
+        <span id="side-file-name">尚无定妆候选</span>
+        <button id="create" class="primary" type="button" hidden disabled>确认定妆稿并创建八向任务</button>
+      </div>
+    </section>
+    <section class="card"><h2>新对话请求</h2><p>复制后发给能读取本机项目的 Codex 新对话。保留此页或刷新回来，不用手动导入。</p><label class="field">完整请求<textarea id="prompt" rows="11" readonly></textarea></label><button id="copy" type="button" disabled>复制请求</button><p id="status" role="status">正在检查本地服务…</p></section>
+  </div>
+  <section id="review" class="card workflow-project" hidden>
+    <h2 id="review-title">01 · 八方向图</h2>
+    <h3 id="legacy-original-title">高清原图 · 单方向</h3>
+    <div id="original-views" class="workflow-original-views"></div>
+    <h3 id="direction-image-title">方向稿</h3>
+    <div class="preview-pair" id="images"></div>
+    <button id="approve" type="button" class="primary">确认整组</button>
+  </section>
+  <section id="walk-panel" class="card workflow-project" hidden>
+    <h2>02 · 模型转像素</h2><p>用同一模型渲染走路与奔跑，每种动作八个方向，不镜像。</p>
+    <p>用定妆原图到 <a class="button" href="https://studio.tripo3d.ai/ja" target="_blank" rel="noopener">打开 Tripo Studio</a> 生成模型。导出含骨架、走路与奔跑动作的 FBX，保留同目录贴图，再选择完整导出文件夹。</p>
+    <label class="button file-button">选择模型文件夹<input id="model-folder" type="file" webkitdirectory multiple></label>
+    <button id="walk-create" class="primary" type="button" disabled>保存文件夹并准备渲染请求</button>
+    <label class="field" id="walk-request" hidden>完整请求<textarea id="walk-prompt" rows="8" readonly></textarea></label>
+    <button id="walk-copy" type="button" hidden>复制行走请求</button>
+    <p id="walk-status" role="status"></p>
+    <div id="walk-preview" hidden>
+      <div class="workflow-image"><canvas id="walk-image" width="96" height="96" style="width:192px;height:192px;image-rendering:pixelated" aria-label="行走预览"></canvas></div>
+      <button id="walk-play" type="button">播放</button>
+      <label>逐帧查看 <input id="walk-frame" type="range" min="0" max="15" value="0"></label>
+      <label>方向 <select id="walk-direction"></select></label>
+      <label>预览帧率 <input id="walk-fps" type="number" min="4" max="20" value="10"> fps</label>
+    </div>
+  </section>
+  <section id="states-panel" class="card workflow-project" hidden>
+    <h2>03 · 状态精灵图</h2><p>使用定妆原图制作待机、胜利和失败，每种八帧。复制请求到本地 Codex，结果通过检查后自动回传。</p>
+    <label class="field">状态精灵图请求<textarea id="states-prompt" rows="8" readonly></textarea></label>
+    <button id="states-copy" class="primary" type="button">复制状态请求</button>
+    <p id="states-status" role="status"></p>
+    <div class="states-toolbar"><label>状态 <select id="states-clip"><option value="idle">待机</option><option value="win">胜利</option><option value="lose">失败</option></select></label>
+    <label class="button file-button">导入当前状态的 12 帧 PNG<input id="states-import" type="file" accept="image/png"></label></div>
+    <p>手动图集：2304×192，横排 12 格，每格 192×192。</p>
+    <div id="states-preview" hidden>
+      <div class="workflow-image"><canvas id="states-canvas" width="192" height="192" aria-label="状态动画预览"></canvas></div>
+      <form id="states-settings">
+        <div class="states-fields">
+          <label>起始帧<input id="states-first" type="number" min="1" value="1" required></label>
+          <label>结束帧<input id="states-last" type="number" min="1" value="8" required></label>
+          <label>播放速度（FPS）<input id="states-fps" type="number" min="1" max="30" value="8" required></label>
+        </div>
+        <div class="actions"><button id="states-confirm" class="primary" type="submit" disabled>确认帧设置</button><button id="states-play" type="button">播放</button></div>
+        <p id="states-settings-status" role="status"></p>
+      </form>
+    </div>
+  </section>
+  <div id="final-demo" class="final-demo">
+  <section id="grass-demo" class="card workflow-project" aria-label="草地移动演示">
+    <h2>草地演示</h2>
+    <p id="grass-status" role="status">移动预览 · 八向稿确认前使用占位标记。</p>
+    <p id="grass-controls">点击草地后用 <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 移动，组合键可斜走，连续移动 2 秒后奔跑。</p>
+    <div id="grass-field" class="grass-field" tabindex="0" aria-label="草地动作演示" aria-describedby="grass-controls">
+      <div id="grass-actor" class="grass-actor"><img id="grass-sprite" alt="" hidden><canvas id="grass-animation" width="192" height="192" hidden aria-label="行走动画"></canvas><span id="grass-marker" aria-hidden="true">◆</span></div>
+      <span class="grass-resize-hint">点击角色，拖动四角缩放</span>
+    </div>
+    <div class="grass-actions"><button id="grass-reset" type="button">重置位置</button><label id="grass-stop-setting" hidden>停止帧 <select id="grass-stop-frame"></select></label><button id="grass-stop-save" type="button" hidden disabled>保存停止帧</button><span id="grass-stop-status" role="status"></span></div>
+  </section>
+    <aside class="card state-showcase"><h2>状态演示</h2><div id="state-showcase-items"></div></aside>
+  </div>
+  <section id="character-save" class="card workflow-project" hidden>
+    <h2>04 · 保存角色</h2><p>为通过预览的角色命名，保存到本机角色库。</p>
+    <form id="character-save-form"><label class="field">角色名称 <input id="character-name" type="text" maxlength="24" required></label><div class="actions"><button class="primary" type="submit">保存角色</button><a class="button" href="?library">角色库</a><a class="button" href="games.html">游戏工坊</a></div></form>
+    <p id="character-save-status" role="status"></p>
+  </section>
+</main>
+<script src="batch-workflow.js"></script>
+</body>
+</html>

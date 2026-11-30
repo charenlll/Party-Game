@@ -1,0 +1,11 @@
+/character-jobs/
+/side-jobs/
+/unity-party/Library/
+/unity-party/Temp/
+/unity-party/Logs/
+/unity-party/UserSettings/
+/unity-party/obj/
+*.csproj
+*.sln
+.env
+.env.*

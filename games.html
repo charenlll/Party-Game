@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>游戏工坊 · Garden Sort</title>
+<link rel="stylesheet" href="/party.css">
+<link rel="stylesheet" href="/party-theme.css">
+<link rel="stylesheet" href="/games.css">
+<script src="/games.js" defer></script>
+</head>
+<body data-page="games">
+<header class="party-nav"><a class="button" href="/">角色工坊</a><a class="button primary" href="/games.html" aria-current="page">游戏工坊</a></header>
+<main class="workshop">
+  <section class="card character-card" aria-labelledby="character-title">
+    <h1 id="character-title">出场角色</h1>
+    <img id="lobby-portrait" alt="当前出场角色" hidden>
+    <label for="character">选择角色</label>
+    <select id="character" disabled></select>
+    <p id="library-status" role="status">正在加载已发布角色…</p>
+  </section>
+  <section class="card garden-card" aria-labelledby="garden-title">
+    <div class="garden-info">
+      <h2 id="garden-title">Garden Sort</h2>
+      <p>第一关 · 晴空花屿</p>
+      <a id="play" class="button primary" aria-disabled="true">开始试玩</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>
