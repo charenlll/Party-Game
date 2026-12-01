@@ -1,62 +1,35 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>角色库</title>
+<title>角色工坊</title>
 <link rel="stylesheet" href="party.css">
 <link rel="stylesheet" href="party-theme.css?v=workshop-background">
 <link rel="stylesheet" href="character-workflow.css">
-</head>
+<style>
+#preview section { margin:14px 0; scroll-margin-top:75px }
+#steps { display:flex; flex-wrap:wrap; gap:8px }
+.samples { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px }
+.samples figure { margin:0;text-align:center }
+.samples canvas,.samples img { display:block;width:100%;height:150px;object-fit:contain;background:#e7f3fa;border-radius:8px;image-rendering:pixelated }
+#portrait { display:block;width:100%;height:260px;object-fit:contain }
+</style>
 <body data-page="workflow">
 <header class="party-nav"><a class="button primary" href="./">角色工坊</a><a class="button" href="games.html">游戏工坊</a></header>
 <main>
-<div class="hero"><h1>角色库</h1></div>
-<section class="character-gallery" aria-label="已发布角色">正在读取角色…</section>
-<dialog id="character-detail" aria-labelledby="detail-name">
-  <form method="dialog"><button class="button" autofocus>关闭</button></form>
-  <h2 id="detail-name"></h2>
-  <img id="detail-portrait" alt="" hidden>
-</dialog>
+<div class="hero"><h1 id="title">角色库</h1><p id="status" role="status">正在读取角色…</p></div>
+<section class="character-gallery" aria-label="已发布角色"></section>
+<div id="preview" hidden>
+<nav id="steps" aria-label="流程步骤">
+<a class="button" href="#portrait-step">定妆</a><a class="button" href="#views">方向校准</a><a class="button" href="#motion">模型转像素</a><a class="button" href="#states">状态精灵图</a><a class="button" href="#save">保存角色</a>
+</nav>
+<section class="card" id="portrait-step"><h2>00 · 像素角色定妆</h2><p>本地工坊选择参考图，复制定妆请求到 Codex，确认回传立绘后继续。</p><img id="portrait" alt="角色定妆原图"></section>
+<section class="card" id="views"><h2>01 · 八方向图</h2><p>复制方向校准请求。对照八张独立方向图，检查服装与不对称配件，再确认整组。</p><div class="samples"></div></section>
+<section class="card" id="motion"><h2>02 · 模型转像素</h2><p>导入含走路和奔跑动作的模型文件夹，由本机 Blender 渲染。切换方向预览走跑循环。</p><label>方向 <select id="direction"></select></label><div class="samples"></div></section>
+<section class="card" id="states"><h2>03 · 状态精灵图</h2><p>以定妆原图制作待机、胜利和失败。确认各组起止帧与帧率后，再检查播放效果。</p><div class="samples"></div></section>
+<section class="card" id="save"><h2>04 · 保存角色</h2><p>本地验收后命名并保存，角色库和游戏工坊读取已发布配置。</p><a class="button primary" href="library.html">查看角色库</a> <a class="button" href="local.html">本地制作说明</a></section>
+</div>
 </main>
-<script>
-const detail = document.querySelector('#character-detail');
-const detailName = document.querySelector('#detail-name');
-const detailPortrait = document.querySelector('#detail-portrait');
-const gallery = document.querySelector('.character-gallery');
-async function loadLibrary() {
-  const response = await fetch('catalog.json');
-  if (!response.ok) throw new Error(response.status);
-  const {characters} = await response.json();
-  gallery.textContent = characters.length ? '' : '暂无已发布角色。';
-  for (const character of characters) {
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = 'button gallery-character';
-    const art = document.createElement('span');
-    art.className = 'gallery-character-art';
-    const portrait = character.resources?.portrait?.url;
-    art.textContent = '暂无立绘';
-    if (portrait) {
-      const image = document.createElement('img');
-      image.alt = '';
-      image.addEventListener('load', () => art.replaceChildren(image));
-      image.addEventListener('error', () => { art.textContent = '立绘加载失败'; });
-      image.src = portrait;
-    }
-    const name = document.createElement('strong');
-    name.textContent = character.name;
-    card.addEventListener('click', () => {
-      detailName.textContent = character.name;
-      detailPortrait.hidden = !portrait;
-      if (portrait) detailPortrait.src = portrait;
-      detail.showModal();
-    });
-    card.append(art, name);
-    gallery.append(card);
-  }
-}
-loadLibrary().catch(() => { gallery.textContent = '角色库读取失败。'; });
-</script>
+<script src="character-preview.js" defer></script>
 </body>
 </html>

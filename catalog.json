@@ -7,10 +7,47 @@
       "revision": "ce919cea-88b2-4fdd-bf06-b2a6d3d26951",
       "walkStopFrame": 1,
       "resources": {
-        "portrait": {
-          "url": "examples/characters/6cb5667f-1035-4df8-a00e-299d50bc1d5a/published/ce919cea-88b2-4fdd-bf06-b2a6d3d26951/portrait.png",
-          "width": 1129,
-          "height": 1393
+        "views": {
+          "front": {
+            "url": "examples/characters/6cb5667f-1035-4df8-a00e-299d50bc1d5a/published/ce919cea-88b2-4fdd-bf06-b2a6d3d26951/view-front.png",
+            "width": 1129,
+            "height": 1393
+          },
+          "front_left": {
+            "url": "examples/characters/6cb5667f-1035-4df8-a00e-299d50bc1d5a/published/ce919cea-88b2-4fdd-bf06-b2a6d3d26951/view-front_left.png",
+            "width": 1129,
+            "height": 1393
+          },
+          "left": {
+            "url": "examples/characters/6cb5667f-1035-4df8-a00e-299d50bc1d5a/published/ce919cea-88b2-4fdd-bf06-b2a6d3d26951/view-left.png",
+            "width": 1129,
+            "height": 1393
+          },
+          "back_left": {
+            "url": "examples/characters/6cb5667f-1035-4df8-a00e-299d50bc1d5a/published/ce919cea-88b2-4fdd-bf06-b2a6d3d26951/view-back_left.png",
+            "width": 1129,
+            "height": 1393
+          },
+          "back": {
+            "url": "examples/characters/6cb5667f-1035-4df8-a00e-299d50bc1d5a/published/ce919cea-88b2-4fdd-bf06-b2a6d3d26951/view-back.png",
+            "width": 1129,
+            "height": 1393
+          },
+          "back_right": {
+            "url": "examples/characters/6cb5667f-1035-4df8-a00e-299d50bc1d5a/published/ce919cea-88b2-4fdd-bf06-b2a6d3d26951/view-back_right.png",
+            "width": 1129,
+            "height": 1393
+          },
+          "right": {
+            "url": "examples/characters/6cb5667f-1035-4df8-a00e-299d50bc1d5a/published/ce919cea-88b2-4fdd-bf06-b2a6d3d26951/view-right.png",
+            "width": 1129,
+            "height": 1393
+          },
+          "front_right": {
+            "url": "examples/characters/6cb5667f-1035-4df8-a00e-299d50bc1d5a/published/ce919cea-88b2-4fdd-bf06-b2a6d3d26951/view-front_right.png",
+            "width": 1129,
+            "height": 1393
+          }
         },
         "motion": {
           "walk": {
@@ -30,9 +67,39 @@
               "front_right"
             ],
             "durationMs": 1167
+          },
+          "run": {
+            "url": "examples/characters/6cb5667f-1035-4df8-a00e-299d50bc1d5a/published/ce919cea-88b2-4fdd-bf06-b2a6d3d26951/run.png",
+            "width": 3072,
+            "height": 1536,
+            "frameSize": 192,
+            "frameCount": 16,
+            "directions": [
+              "front",
+              "front_left",
+              "left",
+              "back_left",
+              "back",
+              "back_right",
+              "right",
+              "front_right"
+            ],
+            "durationMs": 625
           }
         },
         "states": {
+          "idle": {
+            "url": "examples/characters/6cb5667f-1035-4df8-a00e-299d50bc1d5a/published/ce919cea-88b2-4fdd-bf06-b2a6d3d26951/idle.png",
+            "width": 1536,
+            "height": 192,
+            "frameSize": 192,
+            "frameCount": 8,
+            "version": "ccd07c013680f8b5442aa8b0aa50b95bd6c0156ae3db6abdd5717e66c4a78036",
+            "first": 1,
+            "last": 6,
+            "fps": 12,
+            "mode": "pingpong"
+          },
           "win": {
             "url": "examples/characters/6cb5667f-1035-4df8-a00e-299d50bc1d5a/published/ce919cea-88b2-4fdd-bf06-b2a6d3d26951/win.png",
             "width": 1536,
@@ -44,7 +111,24 @@
             "last": 6,
             "fps": 6,
             "mode": "once"
+          },
+          "lose": {
+            "url": "examples/characters/6cb5667f-1035-4df8-a00e-299d50bc1d5a/published/ce919cea-88b2-4fdd-bf06-b2a6d3d26951/lose.png",
+            "width": 1536,
+            "height": 192,
+            "frameSize": 192,
+            "frameCount": 8,
+            "version": "a93a6187ee0ee4d843727b4475a9cafeed34dbfc4764a2deca83628f846e1c61",
+            "first": 1,
+            "last": 5,
+            "fps": 5,
+            "mode": "once"
           }
+        },
+        "portrait": {
+          "url": "examples/characters/6cb5667f-1035-4df8-a00e-299d50bc1d5a/published/ce919cea-88b2-4fdd-bf06-b2a6d3d26951/portrait.png",
+          "width": 1129,
+          "height": 1393
         }
       }
     }
