@@ -162,7 +162,7 @@ const server=http.createServer(async (request,response)=>{
     if(pathname==='/api/characters' && request.method==='GET')
       return send(response,200,{characters:await listPublishedCharacters()});
     if(pathname==='/garden-cover.png' && request.method==='GET') {
-      const image=await fs.readFile(path.join(__dirname,'unity-party','Assets','Party','Resources','Sort','GardenPortrait.png'));
+      const image=await fs.readFile(path.join(__dirname,'garden-cover.png'));
       return response.writeHead(200,{'Content-Type':'image/png'}).end(image);
     }
     if(pathname==='/party.html' && request.method==='GET')

@@ -10,11 +10,18 @@ body[data-page="games"] .workshop {
 .character-card img { height:238px; width:100%; object-fit:contain; image-rendering:pixelated; }
 .character-card select { width:100%; min-height:42px; padding-inline:10px; font:inherit; }
 .garden-card {
-  min-height:360px;
-  display:flex;
-  align-items:end;
-  padding:18px;
-  background:#586c38 url('unity-party/Assets/Party/Resources/Sort/GardenPortrait.png') center 55% / cover;
+  display:grid;
+  align-content:start;
+  gap:12px;
+  padding:14px;
+}
+.garden-cover {
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:480px;
+  object-fit:contain;
+  border-radius:8px;
 }
 .garden-info { background:#fff3d8; color:#462b17; width:100%; padding:17px; border-radius:8px; }
 .garden-info p { margin:6px 0 14px; }
@@ -22,5 +29,4 @@ body[data-page="games"] .workshop {
 @media(max-width:650px) {
   body[data-page="games"] .workshop { grid-template-columns:1fr; margin:22px auto; }
   .character-card img { height:160px; }
-  .garden-card { min-height:270px; }
 }

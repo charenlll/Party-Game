@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>角色库</title>
+<link rel="stylesheet" href="party.css">
+<link rel="stylesheet" href="party-theme.css">
+<link rel="stylesheet" href="character-workflow.css">
+</head>
+<body data-page="workflow">
+<header class="party-nav"><a class="button primary" href="./">角色工坊</a><a class="button" href="games.html">游戏工坊</a></header>
+<main>
+<div class="hero"><h1>角色库</h1></div>
+<section class="character-gallery" aria-label="已发布角色">正在读取角色…</section>
+</main>
+<script>
+const gallery = document.querySelector('.character-gallery');
+async function loadLibrary() {
+  const response = await fetch('catalog.json');
+  if (!response.ok) throw new Error(response.status);
+  const {characters} = await response.json();
+  gallery.textContent = characters.length ? '' : '暂无已发布角色。';
+  for (const character of characters) {
+    const card = document.createElement('article');
+    card.className = 'card gallery-character';
+    const art = document.createElement('span');
+    art.className = 'gallery-character-art';
+    const portrait = character.resources?.portrait?.url;
+    art.textContent = '暂无立绘';
+    if (portrait) {
+      const image = document.createElement('img');
+      image.alt = '';
+      image.addEventListener('load', () => art.replaceChildren(image));
+      image.addEventListener('error', () => { art.textContent = '立绘加载失败'; });
+      image.src = portrait;
+    }
+    const name = document.createElement('strong');
+    name.textContent = character.name;
+    card.append(art, name);
+    gallery.append(card);
+  }
+}
+loadLibrary().catch(() => { gallery.textContent = '角色库读取失败。'; });
+</script>
+</body>
+</html>

@@ -19,4 +19,4 @@ The hosted demo uses the bundled Feichuan assets and needs no installation. The 
 - The game receives released character profiles from `GET /api/characters`. A profile supplies a portrait, directional walking atlas, optional stop frame and victory atlas. Example files live in `examples/characters`; private working files are stored in ignored task directories.
 - `WORKBENCH_STYLE_REFERENCE` optionally points to a local style reference for character prompts.
 
-Code is MIT-licensed. See ASSETS.md for visual asset scope. This public build uses replacement garden props and interface styling.
+Code is MIT-licensed. See ASSETS.md for visual asset scope. The web demo uses the same Garden Sort gameplay art as the local workbench.
