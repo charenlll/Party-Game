@@ -5,6 +5,7 @@ const portrait = document.querySelector('#lobby-portrait');
 const play = document.querySelector('#play');
 const status = document.querySelector('#library-status');
 const profiles = new Map();
+const online = !['127.0.0.1','localhost','[::1]'].includes(location.hostname);
 const sampleId = '6cb5667f-1035-4df8-a00e-299d50bc1d5a';
 
 function selectCharacter() {
@@ -12,14 +13,14 @@ function selectCharacter() {
   if (!character) return;
   portrait.src = character.resources.portrait.url;
   portrait.hidden = false;
-  play.href = '/soko-sort/?character=' + encodeURIComponent(character.id) + '&from=workshop';
+  play.href = (online ? 'builds/party-sort-preview/index.html' : '/soko-sort/') + '?character=' + encodeURIComponent(character.id) + '&from=workshop';
   play.removeAttribute('aria-disabled');
   try { localStorage.setItem('garden-sort-character',character.id); } catch {}
 }
 
 async function loadCharacters() {
   try {
-    const response = await fetch('/api/characters');
+    const response = await fetch(online ? 'catalog.json' : '/api/characters');
     if (!response.ok) throw Error('角色库加载失败');
     for (const character of (await response.json()).characters) {
       if (!character.resources?.portrait || !character.resources?.motion?.walk) continue;

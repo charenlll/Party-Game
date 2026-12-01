@@ -1,5 +1,7 @@
 mergeInto(LibraryManager.library, {
   OpenGardenWorkshop: function () {
-    window.location.assign('/games.html');
+    var path = window.location.pathname;
+    var prefix = path.indexOf('/builds/') >= 0 ? path.split('/builds/')[0] + '/' : '/';
+    window.location.assign(prefix + 'games.html');
   }
 });

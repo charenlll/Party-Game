@@ -2,13 +2,15 @@
 
 A local character workbench and a Unity WebGL demo. The game workshop contains Garden Sort Level 01 and a ready-to-play Feichuan example.
 
-## Quick start
+[在线试玩 · Garden Sort](https://charenlll.github.io/Party-Game/games.html)
+
+## 本地使用
 
 1. Install Node.js. Double-click `启动工作台.cmd` on Windows, or run `node character-server.cjs` from the repository root.
 2. Open <http://127.0.0.1:8767/games.html>, choose a character and start Garden Sort.
 3. Select **Play Level 01**. Use **WASD** and **E** on desktop, or the joystick and **Push** in portrait view. Collect three red and three yellow crates at their matching signs.
 
-The server binds to loopback. No account, image generation or Blender installation is needed to play the example.
+The hosted demo uses the bundled Feichuan assets and needs no installation. The local server binds to loopback and handles creating or loading characters from your workstation.
 
 ## Rebuild and create characters
 

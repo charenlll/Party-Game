@@ -12,7 +12,7 @@ public sealed partial class PartyGame
     bool portraitLayout;
     float designHeight;
     Vector2 touchDirection;
-    bool touchPush;
+    bool touchPush, clickedPush;
     Texture2D portraitGarden, roundDisc;
     Texture2D[] blooms;
     Texture2D innerLawn;
@@ -283,6 +283,8 @@ public sealed partial class PartyGame
             Label(new Rect(PushPad.x+PushPad.width*.46f,PushPad.y,PushPad.width*.46f,PushPad.height),"Push",42);
         }
         else { GardenPanel(PushPad,new Color(.33f,.51f,.12f)); Label(PushPad,"Push",39); }
+        if (Input.touchCount==0 && !pushing && !paused && !board.Won &&
+            GUI.Button(PushPad,GUIContent.none,GUIStyle.none)) clickedPush=true;
     }
 
     void DrawSort()

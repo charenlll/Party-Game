@@ -1,0 +1,52 @@
+{
+  "characters": [
+    {
+      "schemaVersion": 1,
+      "id": "6cb5667f-1035-4df8-a00e-299d50bc1d5a",
+      "name": "绯川",
+      "revision": "ce919cea-88b2-4fdd-bf06-b2a6d3d26951",
+      "walkStopFrame": 1,
+      "resources": {
+        "portrait": {
+          "url": "examples/characters/6cb5667f-1035-4df8-a00e-299d50bc1d5a/published/ce919cea-88b2-4fdd-bf06-b2a6d3d26951/portrait.png",
+          "width": 1129,
+          "height": 1393
+        },
+        "motion": {
+          "walk": {
+            "url": "examples/characters/6cb5667f-1035-4df8-a00e-299d50bc1d5a/published/ce919cea-88b2-4fdd-bf06-b2a6d3d26951/walk.png",
+            "width": 3072,
+            "height": 1536,
+            "frameSize": 192,
+            "frameCount": 16,
+            "directions": [
+              "front",
+              "front_left",
+              "left",
+              "back_left",
+              "back",
+              "back_right",
+              "right",
+              "front_right"
+            ],
+            "durationMs": 1167
+          }
+        },
+        "states": {
+          "win": {
+            "url": "examples/characters/6cb5667f-1035-4df8-a00e-299d50bc1d5a/published/ce919cea-88b2-4fdd-bf06-b2a6d3d26951/win.png",
+            "width": 1536,
+            "height": 192,
+            "frameSize": 192,
+            "frameCount": 8,
+            "version": "1fd011ebddb5c098f1e91cb4075a22662e8bc332d8929e3e6529742773e28f61",
+            "first": 1,
+            "last": 6,
+            "fps": 6,
+            "mode": "once"
+          }
+        }
+      }
+    }
+  ]
+}

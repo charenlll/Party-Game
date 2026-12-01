@@ -20,6 +20,7 @@ public sealed partial class PartyGame : MonoBehaviour
     readonly SokobanBoard board = new SokobanBoard();
     [Serializable] sealed class CharacterList { public Character[] characters; }
     bool openedFromWorkshop;
+    Uri staticCatalog;
     Character character;
     readonly List<Character> roster = new List<Character>();
     int rosterIndex;
@@ -71,6 +72,7 @@ public sealed partial class PartyGame : MonoBehaviour
         string preferredId = CharacterId;
         if (!Application.isEditor && Uri.TryCreate(Application.absoluteURL,UriKind.Absolute,out var launch))
         {
+            if (!launch.IsLoopback) staticCatalog=new Uri(launch,"../../catalog.json");
             foreach (var parameter in launch.Query.TrimStart('?').Split('&'))
             {
                 var pair=parameter.Split(new[] {'='},2);
@@ -79,7 +81,7 @@ public sealed partial class PartyGame : MonoBehaviour
                 if(pair[0]=="character" && Guid.TryParseExact(pair[1],"D",out var selected)) preferredId=selected.ToString();
             }
         }
-        using (var req = UnityWebRequest.Get(origin + "/api/characters"))
+        using (var req = UnityWebRequest.Get(staticCatalog?.AbsoluteUri ?? origin+"/api/characters"))
         {
             yield return req.SendWebRequest();
             if (req.result == UnityWebRequest.Result.Success)
@@ -88,7 +90,7 @@ public sealed partial class PartyGame : MonoBehaviour
                 if (list?.characters != null) roster.AddRange(list.characters);
             }
         }
-        if (roster.Count == 0)
+        if (roster.Count == 0 && staticCatalog == null)
         {
             using (var req = UnityWebRequest.Get(origin + "/api/characters/" + CharacterId))
             {
@@ -109,17 +111,17 @@ public sealed partial class PartyGame : MonoBehaviour
         status = "Loading character...";
         foreach (var texture in new[] {portrait,walk,victory}) if (texture != null) Destroy(texture);
         portrait = walk = victory = null;
-        yield return LoadArt(origin, character.resources?.portrait, img => portrait = img);
-        yield return LoadArt(origin, character.resources?.motion?.walk, img => walk = img);
-        yield return LoadArt(origin, character.resources?.states?.win, img => victory = img);
+        yield return LoadArt(character.resources?.portrait, img => portrait = img);
+        yield return LoadArt(character.resources?.motion?.walk, img => walk = img);
+        yield return LoadArt(character.resources?.states?.win, img => victory = img);
         status = walk != null && portrait != null ? "" : "Some character art is unavailable";
         loadingCharacter = false;
     }
 
-    static IEnumerator LoadArt(string origin, Resource resource, Action<Texture2D> assign)
+    IEnumerator LoadArt(Resource resource, Action<Texture2D> assign)
     {
         if (resource == null || string.IsNullOrEmpty(resource.url)) yield break;
-        using (var request = UnityWebRequestTexture.GetTexture(origin + resource.url))
+        using (var request = UnityWebRequestTexture.GetTexture(staticCatalog == null ? origin+resource.url : new Uri(staticCatalog,resource.url).AbsoluteUri))
         {
             yield return request.SendWebRequest();
             if (request.result != UnityWebRequest.Result.Success) yield break;
@@ -252,7 +254,9 @@ public sealed partial class PartyGame : MonoBehaviour
             (Input.GetKey(KeyCode.S)?1:0)-(Input.GetKey(KeyCode.W)?1:0));
         if (input == Vector2.zero) input = touchDirection;
         if (input != Vector2.zero) facing = DirectionName(input);
-        if ((Input.GetKeyDown(KeyCode.E) || touchPush) && NearbyBox(out var box,out var direction))
+        bool pushRequested = Input.GetKeyDown(KeyCode.E) || touchPush || clickedPush;
+        clickedPush = false;
+        if (pushRequested && NearbyBox(out var box,out var direction))
         {
             collecting = board.WillCollect(box,box+direction);
             pushedRed = board.Reds.Contains(box);
