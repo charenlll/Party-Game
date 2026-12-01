@@ -15,7 +15,7 @@
 
 body {
   min-height: 100vh;
-  background: var(--sky) url("party-menu.png") center bottom / cover no-repeat fixed;
+  background: var(--sky) url("party-menu.png?v=workshop-background") center bottom / cover no-repeat fixed;
 }
 .brand { color: var(--ink); }
 header { border-color: #52677a66; }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>角色库</title>
 <link rel="stylesheet" href="party.css">
-<link rel="stylesheet" href="party-theme.css">
+<link rel="stylesheet" href="party-theme.css?v=workshop-background">
 <link rel="stylesheet" href="character-workflow.css">
 </head>
 <body data-page="workflow">
@@ -13,8 +13,16 @@
 <main>
 <div class="hero"><h1>角色库</h1></div>
 <section class="character-gallery" aria-label="已发布角色">正在读取角色…</section>
+<dialog id="character-detail" aria-labelledby="detail-name">
+  <form method="dialog"><button class="button" autofocus>关闭</button></form>
+  <h2 id="detail-name"></h2>
+  <img id="detail-portrait" alt="" hidden>
+</dialog>
 </main>
 <script>
+const detail = document.querySelector('#character-detail');
+const detailName = document.querySelector('#detail-name');
+const detailPortrait = document.querySelector('#detail-portrait');
 const gallery = document.querySelector('.character-gallery');
 async function loadLibrary() {
   const response = await fetch('catalog.json');
@@ -22,8 +30,9 @@ async function loadLibrary() {
   const {characters} = await response.json();
   gallery.textContent = characters.length ? '' : '暂无已发布角色。';
   for (const character of characters) {
-    const card = document.createElement('article');
-    card.className = 'card gallery-character';
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'button gallery-character';
     const art = document.createElement('span');
     art.className = 'gallery-character-art';
     const portrait = character.resources?.portrait?.url;
@@ -37,6 +46,12 @@ async function loadLibrary() {
     }
     const name = document.createElement('strong');
     name.textContent = character.name;
+    card.addEventListener('click', () => {
+      detailName.textContent = character.name;
+      detailPortrait.hidden = !portrait;
+      if (portrait) detailPortrait.src = portrait;
+      detail.showModal();
+    });
     card.append(art, name);
     gallery.append(card);
   }
