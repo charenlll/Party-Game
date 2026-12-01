@@ -4,31 +4,29 @@ using UnityEngine;
 
 internal sealed class SokobanBoard
 {
-    static readonly string[] SortLayout = {
-        " ######## ",
-        "##......##",
-        "#.R.R.Rr.#",
-        "#........#",
-        "#.P......#",
-        "#.Y.Y.Yy.#",
-        "##......##",
-        " ######## "
+    static readonly string[][] Levels = {
+        new[] {" ######## ","##......##","#.R.R.Rr.#","#........#","#.P......#","#.Y.Y.Yy.#","##......##"," ######## "},
+        new[] {" ######## ","##......##","#.R.R..r.#","#..T.....#","#.P.B..b.#","#.Y.Y..y.#","##......##"," ######## "},
+        new[] {" ######## ","##......##","#..R...r.#","#.B.T..b.#","#.P...T..#","#.Y.Y..y.#","##.V...v##"," ######## "},
+        new[] {" ######## ","##......##","#.R.B..r.#","#.Y.T..b.#","#.P...T..#","#.V.R..y.#","##.....v##"," ######## "},
+        new[] {" ######## ","##......##","#.V.R..r.#","#.B.T..b.#","#.P.T....#","#.R.Y..v.#","##.....y##"," ######## "}
     };
-    public Vector2Int RedStation { get; private set; }
-    public Vector2Int YellowStation { get; private set; }
-    public HashSet<Vector2Int> Reds { get; private set; }
-    public int RedCount => 3-Reds.Count;
-    public int YellowCount => 3-(Boxes.Count-Reds.Count);
+    public int Level { get; set; }
+    public static int LevelCount => Levels.Length;
+    public string[] Layout => Levels[Level];
+    public Dictionary<char,Vector2Int> Stations { get; } = new Dictionary<char,Vector2Int>();
+    public List<Vector2Int> Trees { get; } = new List<Vector2Int>();
+    public Dictionary<Vector2Int,char> Colors { get; private set; }
+    public Dictionary<char,int> Totals { get; } = new Dictionary<char,int>();
+    public int Collected(char color) => Totals[color]-Colors.Values.Count(value=>value==color);
     public bool WillCollect(Vector2Int box, Vector2Int destination) =>
-        destination == (Reds.Contains(box) ? RedStation : YellowStation);
-
-    public string[] Layout => SortLayout;
+        Colors.TryGetValue(box,out var color) && Stations[color]==destination;
 
     public static readonly Vector2Int[] Directions = {Vector2Int.down, Vector2Int.left, Vector2Int.up, Vector2Int.right};
     public Vector2Int Player { get; private set; }
     public HashSet<Vector2Int> Boxes { get; private set; }
     readonly HashSet<Vector2Int> floor = new HashSet<Vector2Int>();
-    readonly Stack<(Vector2Int, HashSet<Vector2Int>, HashSet<Vector2Int>)> history = new Stack<(Vector2Int, HashSet<Vector2Int>, HashSet<Vector2Int>)>();
+    readonly Stack<(Vector2Int, HashSet<Vector2Int>, Dictionary<Vector2Int,char>)> history = new Stack<(Vector2Int, HashSet<Vector2Int>, Dictionary<Vector2Int,char>)>();
     public int Moves => history.Count;
     public bool Won => Boxes.Count == 0;
 
@@ -39,18 +37,26 @@ internal sealed class SokobanBoard
         history.Clear();
         floor.Clear();
         Boxes = new HashSet<Vector2Int>();
-        Reds = new HashSet<Vector2Int>();
+        Colors = new Dictionary<Vector2Int,char>();
+        Stations.Clear();
+        Trees.Clear();
+        Totals.Clear();
         for (int y = 0; y < Layout.Length; y++)
         for (int x = 0; x < Layout[y].Length; x++)
         {
             var cell = new Vector2Int(x, y);
             char tile = Layout[y][x];
-            if (tile == '#' || tile == ' ') continue;
+            if (tile == 'T') Trees.Add(cell);
+            if (tile == '#' || tile == ' ' || tile == 'T') continue;
             floor.Add(cell);
-            if (tile == 'R' || tile == 'Y') Boxes.Add(cell);
-            if (tile == 'R') Reds.Add(cell);
-            if (tile == 'r') RedStation = cell;
-            if (tile == 'y') YellowStation = cell;
+            if ("RYBV".Contains(tile))
+            {
+                Boxes.Add(cell);
+                Colors.Add(cell,tile);
+                Totals.TryGetValue(tile,out var count);
+                Totals[tile]=count+1;
+            }
+            if ("rybv".Contains(tile)) Stations.Add(char.ToUpperInvariant(tile),cell);
             if (tile == 'P') Player = cell;
         }
     }
@@ -62,9 +68,11 @@ internal sealed class SokobanBoard
         var destination = box + direction;
         if (!Boxes.Contains(box) || !floor.Contains(destination) || Boxes.Contains(destination)) return false;
         bool collect = WillCollect(box,destination);
-        history.Push((start, Boxes, Reds));
-        Reds = new HashSet<Vector2Int>(Reds);
-        if (Reds.Remove(box) && !collect) Reds.Add(destination);
+        history.Push((start, Boxes, Colors));
+        Colors = new Dictionary<Vector2Int,char>(Colors);
+        char color = Colors[box];
+        Colors.Remove(box);
+        if (!collect) Colors.Add(destination,color);
         Boxes = new HashSet<Vector2Int>(Boxes);
         Boxes.Remove(box);
         if (!collect) Boxes.Add(destination);
@@ -74,15 +82,15 @@ internal sealed class SokobanBoard
 
     public void Undo()
     {
-        if (history.Count > 0) (Player, Boxes, Reds) = history.Pop();
+        if (history.Count > 0) (Player, Boxes, Colors) = history.Pop();
     }
 
     public Vector2Int? Hint(Vector2Int position)
     {
         // Search walking and single-box routes while keeping the other boxes fixed.
-        foreach (var box in Boxes.OrderBy(cell => Mathf.Abs((Reds.Contains(cell) ? RedStation.x : YellowStation.x)-cell.x)))
+        foreach (var box in Boxes.OrderBy(cell => Mathf.Abs(Stations[Colors[cell]].x-cell.x)))
         {
-            var station = Reds.Contains(box) ? RedStation : YellowStation;
+            var station = Stations[Colors[box]];
             var other = new HashSet<Vector2Int>(Boxes);
             other.Remove(box);
             var pending = new Queue<(Vector2Int player, Vector2Int box, Vector2Int first)>();

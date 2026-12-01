@@ -24,7 +24,7 @@ public sealed partial class PartyGame
 
     GUIStyle roundedPlate;
     float PlayerSize => portraitLayout ? 175f : 108f;
-    Texture2D referenceTitle, referenceGoals, referenceScore;
+    Texture2D referenceTitle, referenceGoals, referenceScore, pixelTree;
     readonly Dictionary<string,Texture2D> referenceButtons = new Dictionary<string,Texture2D>();
 
     void RoundFill(Rect rect,Color color)
@@ -58,6 +58,43 @@ public sealed partial class PartyGame
         RoundFill(rect,new Color(.33f,.17f,.08f));
         RoundFill(new Rect(rect.x+2,rect.y+2,rect.width-4,rect.height-4),new Color(.94f,.73f,.42f));
         RoundFill(new Rect(rect.x+5,rect.y+5,rect.width-10,rect.height-10),color);
+    }
+
+    GUIStyle goldSurface, goldBadge;
+
+    void GoldPanel(Rect rect,bool badge=false)
+    {
+        if (Event.current.type!=EventType.Repaint) return;
+        ref GUIStyle surface=ref (badge ? ref goldBadge : ref goldSurface);
+        if (surface==null)
+        {
+            const int size=96;
+            int radius=badge?14:20;
+            var texture=new Texture2D(size,size,TextureFormat.RGBA32,false);
+            var top=badge?new Color(1,.91f,.73f):new Color(1,.98f,.87f);
+            var bottom=badge?new Color(.92f,.70f,.42f):new Color(.97f,.84f,.61f);
+            for(int y=0;y<size;y++)
+            for(int x=0;x<size;x++)
+            {
+                float dx=Mathf.Max(0,Mathf.Max(radius-x-.5f,x+.5f-(size-radius)));
+                float dy=Mathf.Max(0,Mathf.Max(radius-y-.5f,y+.5f-(size-radius)));
+                float inside=radius-Mathf.Sqrt(dx*dx+dy*dy);
+                float edge=Mathf.Min(inside,Mathf.Min(Mathf.Min(x+.5f,size-x-.5f),Mathf.Min(y+.5f,size-y-.5f)));
+                float grain=Mathf.Sin(x*.73f+y*1.29f)*Mathf.Sin(x*1.91f-y*.58f)*.018f;
+                var color=Color.Lerp(bottom,top,y/(size-1f));
+                color+=new Color(grain,grain,grain,0);
+                if (edge<1.5f) color=new Color(.48f,.27f,.12f);
+                else if (edge<4) color=new Color(.91f,.64f,.33f);
+                else if (edge<6) color=new Color(1,.93f,.73f);
+                color.a=Mathf.Clamp01(edge+.5f);
+                texture.SetPixel(x,y,color);
+            }
+            texture.Apply(false,true);
+            surface=new GUIStyle {border=new RectOffset(radius,radius,radius,radius)};
+            surface.normal.background=texture;
+        }
+        if (!badge) RoundFill(new Rect(rect.x,rect.y+5,rect.width,rect.height),new Color(.18f,.11f,.05f,.38f));
+        surface.Draw(rect,false,false,false,false);
     }
 
     bool GardenButton(Rect rect, string title, bool enabled = true)
@@ -132,6 +169,12 @@ public sealed partial class PartyGame
         gardenGrass = UnityEngine.Resources.Load<Texture2D>("Sort/GardenBackground");
         portraitGarden = UnityEngine.Resources.Load<Texture2D>("Sort/GardenPortrait");
         Texture2D Load(string key) => UnityEngine.Resources.Load<Texture2D>("Sort/"+key);
+        flowers['R']=("Red",Load("RedBox"),Load("RedStation"),Red);
+        flowers['Y']=("Yellow",Load("YellowBox"),Load("YellowStation"),Yellow);
+        flowers['B']=("Blue",Load("BlueBox"),Load("BlueStation"),new Color(.25f,.57f,.91f));
+        flowers['V']=("Purple",Load("PurpleBox"),Load("PurpleStation"),new Color(.62f,.34f,.80f));
+        pixelTree=Load("PixelTree");
+        if (pixelTree!=null) pixelTree.filterMode=FilterMode.Point;
         referenceTitle=Load("RefTitle");
         referenceGoals=Load("RefGoals");
         referenceScore=Load("RefScore");
@@ -177,7 +220,7 @@ public sealed partial class PartyGame
         if(referenceTitle!=null) GUI.DrawTexture(rect,referenceTitle);
         else GardenPanel(rect,Cream);
         PaperText(new Rect(rect.x+rect.width*.09f,rect.y+rect.height*.06f,rect.width*.82f,rect.height*.81f),
-            playing ? "GARDEN SORT  /  01" : "GARDEN SORT",portraitLayout?45:28);
+            playing ? $"GARDEN SORT  /  {board.Level+1:00}" : "GARDEN SORT",portraitLayout?37:24);
     }
 
     void Bloom(Vector2 root,float width,int variant,float phase)
@@ -195,26 +238,40 @@ public sealed partial class PartyGame
         }
     }
 
+    readonly Dictionary<char,(string name,Texture2D box,Texture2D station,Color tint)> flowers =
+        new Dictionary<char,(string,Texture2D,Texture2D,Color)>();
+
     void DrawInnerLawn()
     {
         if(innerLawn==null) return;
-        var min=GardenPoint(new Vector2(.5f,.5f));
-        var max=GardenPoint(new Vector2(8.5f,6.5f));
-        GUI.DrawTexture(new Rect(min.x,min.y,max.x-min.x,max.y-min.y),innerLawn);
+        for (int y=1;y<=6;y++)
+        for (int x=1;x<=8;x++)
+        {
+            var cell = new Vector2Int(x,y);
+            if (!board.IsFloor(cell) && board.Layout[y][x]!='T') continue;
+            var min = GardenPoint((Vector2)cell-Vector2.one*.5f);
+            var max = GardenPoint((Vector2)cell+Vector2.one*.5f);
+            var previous = GUI.color;
+            float tone = (x+y)%2==0 ? 1f : .86f;
+            GUI.color = new Color(tone,tone,tone,.75f);
+            GUI.DrawTextureWithTexCoords(new Rect(min.x,min.y,max.x-min.x,max.y-min.y),
+                innerLawn,new Rect(.38f,.53f,.10f,.19f));
+            GUI.color = previous;
+        }
     }
 
     void DrawFlowerBoundary(bool front)
     {
         for(int index=0;index<Boundary.Length;index++)
         {
-            if ((index!=0)!=front) continue;
+            if ((index>=2 && index<=6)!=front) continue;
             var a=GardenPoint(Boundary[index]);
             var b=GardenPoint(Boundary[(index+1)%Boundary.Length]);
             int count=Mathf.Max(2,Mathf.CeilToInt(Vector2.Distance(a,b)/(portraitLayout?42f:34f)));
             for(int item=0;item<count;item++)
             {
                 int seed=index*29+item;
-                var root=Vector2.Lerp(a,b,item/(float)count);
+                var root=Vector2.Lerp(a,b,(item+.5f)/count);
                 int sizeClass=(seed*7+index*3)%11;
                 float width=(portraitLayout?48:40)+sizeClass*(portraitLayout?6.6f:5.7f);
                 if (item==count/2 && (index==0 || index==4)) width *= 1.16f;
@@ -294,18 +351,32 @@ public sealed partial class PartyGame
         DrawInnerLawn();
         DrawFlowerBoundary(false);
         var stack = new List<(float depth,Action draw)>();
-        AddStation(board.RedStation,redStation,Red,board.RedCount);
-        AddStation(board.YellowStation,yellowStation,Yellow,board.YellowCount);
+        foreach (var goal in board.Stations) AddStation(goal.Key,goal.Value);
+        foreach (var tree in board.Trees)
+        {
+            var root = GardenPoint(tree);
+            stack.Add((root.y,()=>{
+                DrawContactShadow(root,68,22);
+                if (pixelTree==null) return;
+                float width=portraitLayout?165f:123f;
+                float height=width*pixelTree.height/pixelTree.width*1.32f;
+                var previous=GUI.color;
+                bool behind = Vector2Int.RoundToInt(position)==tree+Vector2Int.down;
+                GUI.color=new Color(1,1,1,behind?.42f:1f);
+                GUI.DrawTexture(new Rect(root.x-width/2,root.y-height,width,height),pixelTree);
+                GUI.color = previous;
+            }));
+        }
         foreach (var box in board.Boxes)
         {
             if (pushing && box==pushTo) continue;
-            AddFlower(box,board.Reds.Contains(box),1);
+            AddFlower(box,board.Colors[box],1);
         }
         if (pushing)
         {
             float progress = Mathf.SmoothStep(0,1,(pushTime-.11f)/.30f);
             var live = Vector2.Lerp(pushFrom,pushTo,progress);
-            AddFlower(live,pushedRed,collecting ? 1-.45f*progress : 1);
+            AddFlower(live,pushedColor,collecting ? 1-.45f*progress : 1);
             var foot = GardenPoint(live);
             for (int i=0;i<4;i++)
                 Fill(new Rect(foot.x-13+i*8,foot.y+3+i%2*3,3,2),new Color(.98f,.83f,.59f,.55f*(1-progress)));
@@ -322,7 +393,7 @@ public sealed partial class PartyGame
             }
             int frame = Mathf.Clamp(character.walkStopFrame-1,0,motion.frameCount-1);
             if ((moving || pushing) && !paused)
-                frame = Mathf.FloorToInt(walkPhase*1000*motion.frameCount/Mathf.Max(1,motion.durationMs))%motion.frameCount;
+                frame = (frame + Mathf.FloorToInt(walkPhase*1000*motion.frameCount/Mathf.Max(1,motion.durationMs)))%motion.frameCount;
             DrawContactShadow(player,40,13);
             Frame(walk,motion,new Rect(player.x-PlayerSize/2,player.y-PlayerSize*162/192,PlayerSize,PlayerSize),frame,row);
         }));
@@ -348,22 +419,28 @@ public sealed partial class PartyGame
 
         bool active = !pushing && !board.Won && !paused;
         if (GardenButton(portraitLayout ? new Rect(32,designHeight*.027f,160,designHeight*.05f) : new Rect(37,39,104,45),"Back",active)) { ReturnToMenu(); return; }
-        if (portraitLayout)
+        float goalWidth=96+board.Totals.Count*144;
+        var goals = portraitLayout ? new Rect((960-goalWidth)/2,designHeight*.094f,goalWidth,designHeight*.085f) : new Rect(34,177,166,186);
+        GoldPanel(goals);
+        int goalIndex=0;
+        foreach (char color in "RYBV")
         {
-            var goals=new Rect(90,designHeight*.094f,790,designHeight*.085f);
-            if(referenceGoals!=null) GUI.DrawTexture(goals,referenceGoals);
-            else GardenPanel(goals,Cream);
-            PaperText(new Rect(goals.x+goals.width*.231f,goals.y,goals.width*.10f,goals.height),"Red",30);
-            PaperText(new Rect(goals.x+goals.width*.349f,goals.y,goals.width*.083f,goals.height),board.RedCount+"/3",30);
-            PaperText(new Rect(goals.x+goals.width*.663f,goals.y,goals.width*.15f,goals.height),"Yellow",30);
-            PaperText(new Rect(goals.x+goals.width*.82f,goals.y,goals.width*.095f,goals.height),board.YellowCount+"/3",30);
-        }
-        else
-        {
-            GardenPanel(new Rect(34,177,166,186),Cream);
-            PaperText(new Rect(34,186,166,34),"Goals",22);
-            TaskRow(226,redFlower,"Red",board.RedCount);
-            TaskRow(285,yellowFlower,"Yellow",board.YellowCount);
+            if (!board.Totals.TryGetValue(color,out var total)) continue;
+            var flower=flowers[color];
+            int count=board.Collected(color);
+            var slot=portraitLayout ? new Rect(goals.x+48+goalIndex*144,goals.y,144,goals.height)
+                : new Rect(goals.x,goals.y+goalIndex*42,goals.width,42);
+            float icon=portraitLayout?Mathf.Min(56,slot.height*.52f):34;
+            var iconRect=portraitLayout
+                ? new Rect(slot.center.x-icon/2,slot.y+slot.height*.10f,icon,icon)
+                : new Rect(slot.x+8,slot.center.y-icon/2,icon,icon);
+            if (flower.box!=null) GUI.DrawTexture(iconRect,flower.box);
+            var badge=portraitLayout
+                ? new Rect(slot.center.x-60,slot.y+slot.height*.60f,120,slot.height*.30f)
+                : new Rect(slot.x+45,slot.y+5,113,32);
+            GoldPanel(badge,true);
+            PaperText(badge,$"{flower.name} {count}/{total}",portraitLayout?21:16);
+            goalIndex++;
         }
         var score = portraitLayout ? new Rect(170,designHeight*.640f,620,designHeight*.050f) : new Rect(235,534,238,58);
         if(portraitLayout && referenceScore!=null) GUI.DrawTexture(score,referenceScore);
@@ -403,31 +480,35 @@ public sealed partial class PartyGame
         else if (paused) DrawOverlay(false);
         GUI.matrix=overlayMatrix;
 
-        void AddFlower(Vector2 coord,bool red,float scale)
+        void AddFlower(Vector2 coord,char color,float scale)
         {
             var point = GardenPoint(coord);
-            stack.Add((point.y,()=>GardenObject(red?redFlower:yellowFlower,point,(portraitLayout?88:66)*scale,(portraitLayout?82:62)*scale,red?Red:Yellow)));
+            stack.Add((point.y,()=>GardenObject(flowers[color].box,point,(portraitLayout?84:64)*scale,(portraitLayout?78:60)*scale,flowers[color].tint)));
         }
-        void AddStation(Vector2 coord,Texture2D texture,Color color,int count)
+        void AddStation(char key,Vector2 coord)
         {
+            var (_,_,texture,color)=flowers[key];
+            int count=board.Collected(key);
+            int total=board.Totals[key];
             var point = GardenPoint(coord);
             stack.Add((point.y-.2f,()=>{
-                if (count==3) Fill(new Rect(point.x-29,point.y-54,58,59),new Color(color.r,color.g,color.b,.62f));
+                if (count==total)
+                {
+                    var previous=GUI.color;
+                    float pulse=.75f+.25f*Mathf.Sin(Time.unscaledTime*3);
+                    for(int layer=3;layer>=1;layer--)
+                    {
+                        float size=62+layer*18;
+                        GUI.color=new Color(1,.83f,.32f,.12f*pulse);
+                        GUI.DrawTexture(new Rect(point.x-size/2,point.y-40-size/2,size,size),roundDisc);
+                    }
+                    GUI.color=previous;
+                }
                 GardenObject(texture,point,portraitLayout?92:72,portraitLayout?96:76,color);
-                for (int i=0;i<3;i++) Fill(new Rect(point.x-12+i*9,point.y-4,6,5),i<count?new Color(.91f,.63f,.22f):Deep);
             }));
         }
     }
 
-    void MobileGoal(Rect rect,Texture2D texture,string title,int count)
-    {
-        if(texture!=null) GUI.DrawTexture(new Rect(rect.x+11,rect.y+11,70,72),texture);
-        PaperText(new Rect(rect.x+89,rect.y,rect.width-95,rect.height),title+"   "+count+"/3",32);
-    }
-
-    void TaskRow(float y,Texture2D texture,string name,int count)
-    {
-        if(texture!=null) GUI.DrawTexture(new Rect(49,y+8,38,40),texture);
-        PaperText(new Rect(90,y+8,98,40),name+"   "+count+"/3",18);
-    }
 }
+
+

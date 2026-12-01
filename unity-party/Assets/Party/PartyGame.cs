@@ -24,7 +24,8 @@ public sealed partial class PartyGame : MonoBehaviour
     Character character;
     readonly List<Character> roster = new List<Character>();
     int rosterIndex;
-    bool loadingCharacter, collecting, pushedRed;
+    bool loadingCharacter, collecting;
+    char pushedColor;
     Texture2D lake, sortPath, redFlower, yellowFlower, redStation, yellowStation;
     string origin;
     Texture2D portrait, walk, victory, floor, wall;
@@ -259,7 +260,7 @@ public sealed partial class PartyGame : MonoBehaviour
         if (pushRequested && NearbyBox(out var box,out var direction))
         {
             collecting = board.WillCollect(box,box+direction);
-            pushedRed = board.Reds.Contains(box);
+            pushedColor = board.Colors[box];
             if (board.Push(box,direction,Vector2Int.RoundToInt(position)))
             {
                 prePushPositions.Push(position);
@@ -269,6 +270,7 @@ public sealed partial class PartyGame : MonoBehaviour
                 pushAligned = (Vector2)box - (Vector2)direction*.76f;
                 pushEnd = pushAligned+(Vector2)direction;
                 pushTime = 0;
+                if (!moving) walkPhase = 0;
                 pushing = true;
                 facing = DirectionName(direction);
                 velocity = Vector2.zero;
@@ -288,8 +290,9 @@ public sealed partial class PartyGame : MonoBehaviour
         if (CanOccupy(next)) position = next; else velocity.x = 0;
         next = new Vector2(position.x,position.y+velocity.y*dt);
         if (CanOccupy(next)) position = next; else velocity.y = 0;
+        bool wasMoving = moving;
         moving = (position-old).sqrMagnitude > .000001f;
-        if (moving) { walkPhase += dt; walkedDistance += Vector2.Distance(position,old); }
+        if (moving) { walkPhase = wasMoving ? walkPhase + dt : 0; walkedDistance += Vector2.Distance(position,old); }
     }
 
     static string DirectionName(Vector2 direction)
@@ -417,8 +420,10 @@ public sealed partial class PartyGame : MonoBehaviour
         }
         GardenObject(redFlower,new Vector2(649,327),121,118,Red);
         GardenPanel(new Rect(532,365,234,48),Cream);
-        PaperText(new Rect(532,365,234,48),"Spring Courtyard",21);
-        if (GardenButton(new Rect(532,456,234,58),"Play Level 01",!loadingCharacter))
+        PaperText(new Rect(573,365,152,48),$"Level {board.Level+1:00} / {SokobanBoard.LevelCount:00}",21);
+        if (GardenButton(new Rect(536,370,38,38),"<",board.Level>0)) board.Level--;
+        if (GardenButton(new Rect(724,370,38,38),">",board.Level+1<SokobanBoard.LevelCount)) board.Level++;
+        if (GardenButton(new Rect(532,456,234,58), $"Play Level {board.Level+1:00}",!loadingCharacter))
         {
             ResetBoard();
             playing = true;
@@ -464,8 +469,11 @@ public sealed partial class PartyGame : MonoBehaviour
     void DrawOverlay(bool won)
     {
         Fill(new Rect(0,0,960,660),new Color(0,0,0,.68f));
-        Panel(new Rect(246,123,468,406));
-        Label(new Rect(246,140,468,60),won ? "LEVEL COMPLETE" : "PAUSED",32);
+        GoldPanel(new Rect(237,116,486,428));
+        var banner=new Rect(258,134,444,68);
+        if (referenceTitle!=null) GUI.DrawTexture(banner,referenceTitle);
+        else GardenPanel(banner,Cream);
+        PaperText(new Rect(275,143,410,48),won ? $"LEVEL {board.Level+1:00} COMPLETE" : "PAUSED",28);
         var resource = character?.resources?.states?.win;
         if (won && victory != null && resource.frameCount>0 && resource.frameSize>0)
         {
@@ -474,14 +482,15 @@ public sealed partial class PartyGame : MonoBehaviour
             int frame = Mathf.Min(last,first+Mathf.FloorToInt((Time.unscaledTime-wonAt)*Mathf.Max(1,resource.fps)));
             Frame(victory,resource,new Rect(365,204,230,230),frame-1,0);
         }
-        if (Button(new Rect(271,457,193,54),won ? "Play again" : "Resume"))
+        if (GardenButton(new Rect(260,451,210,59),won ? (board.Level+1<SokobanBoard.LevelCount ? "Next Level" : "Play Again") : "Resume"))
         {
             if (won)
             {
+                board.Level = (board.Level+1)%SokobanBoard.LevelCount;
                 ResetBoard();
             }
             else paused = false;
         }
-        if (Button(new Rect(495,457,193,54),"Back to lobby")) ReturnToMenu();
+        if (GardenButton(new Rect(490,451,210,59),"Back to Lobby")) ReturnToMenu();
     }
 }
